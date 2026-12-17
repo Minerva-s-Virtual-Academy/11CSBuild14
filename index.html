@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 11 File Handling Practice Lab (Edexcel IGCSE)</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root {
+    --blue: #007ba6;
+    --text: #333333;
+    --muted: #5f6b73;
+    --card: #fafafa;
+    --border: #e0e0e0;
+    --teal: #00796b;
+    --teal-bg: #e0f2f1;
+    --red: #c62828;
+    --grey-bg: #f5f5f5;
+    --grey-line: #78909c;
+    --dark: #263238;
+    --dark-text: #eceff1;
+    --pass-bg: #e8f5e9;
+    --fail-bg: #fdecea;
+    --hint-bg: #fff8e1;
+    --hint-line: #f9a825;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 10px 16px 40px; }
+  .timebar {
+    background: #eceff1;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: right;
+    margin: 10px 0 25px;
+    border-right: 5px solid var(--blue);
+    font-size: 14px;
+  }
+  h1 {
+    color: var(--blue);
+    border-bottom: 3px solid var(--blue);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+  h3 { color: var(--blue); margin-top: 0; font-size: 1.2rem; }
+  h4 { color: var(--blue); margin: 20px 0 6px; font-size: 1rem; }
+  .intro { font-size: 15px; }
+  .status { font-size: 14px; color: var(--muted); margin: 0 0 25px; }
+  .card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    scroll-margin-top: 10px;
+  }
+  .instruction {
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 10px 15px;
+    border-left: 5px solid var(--teal);
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+  .key { color: var(--red); font-weight: bold; }
+  .guide {
+    background: var(--grey-bg);
+    border-left: 4px solid var(--grey-line);
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 4px;
+  }
+  .guide ul { margin: 5px 0 0; padding-left: 20px; font-size: 14px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eceff1;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  pre.dark {
+    background: var(--dark);
+    color: var(--dark-text);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    margin: 8px 0;
+  }
+  p code, li code, td code { white-space: nowrap; }
+  pre.dark code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; }
+  pre.dark .c { color: #80cbc4; }
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table.std { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.std th { background: var(--blue); color: #ffffff; padding: 8px; text-align: left; border: 1px solid var(--border); }
+  table.std td { padding: 8px; border: 1px solid var(--border); background: #ffffff; vertical-align: top; }
+  table.std a { color: var(--blue); text-decoration: none; }
+  table.std a:hover { text-decoration: underline; }
+
+  .task {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 4px 16px 16px;
+    margin-top: 20px;
+  }
+  .task h4 { margin-top: 12px; }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 6px; }
+
+  /* Quick Reference Pills */
+  .ref-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .ref-item {
+    flex: 1 1 200px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .ref-item strong { display: block; color: var(--blue); margin-bottom: 2px; }
+
+  /* Sandbox */
+  .sandbox { border: 1px solid #cfd8dc; border-radius: 6px; overflow: hidden; margin: 12px 0; background: #fff; }
+  .sandbox-head { background: var(--blue); color: #fff; font-size: 13px; padding: 6px 10px; font-weight: bold; }
+  .sandbox textarea {
+    display: block; width: 100%; min-height: 150px;
+    border: 0; border-bottom: 1px solid #cfd8dc;
+    padding: 10px;
+    font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 1.5;
+    resize: vertical; background: #fbfcfc; color: #1b1f23; tab-size: 4;
+    white-space: pre; overflow-x: auto;
+  }
+  .sandbox textarea:focus { outline: 2px solid #4fb3d9; outline-offset: -2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: #f5f7f8; border-bottom: 1px solid #cfd8dc; }
+  button { font: inherit; font-size: 14px; border-radius: 4px; padding: 6px 14px; cursor: pointer; border: 1px solid transparent; font-weight: bold; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .run { background: var(--blue); color: #fff; }
+  .run:hover { background: #00627f; }
+  .check { background: var(--teal); color: #fff; }
+  .check:hover { background: #005a4f; }
+  .reset { background: #fff; color: var(--text); border-color: #cfd8dc; font-weight: normal; }
+  .reset:hover { background: #eceff1; }
+  .output {
+    margin: 0; min-height: 44px; padding: 10px 12px;
+    background: var(--dark); color: var(--dark-text);
+    font-family: Consolas, "Courier New", monospace; font-size: 14px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .output.error { color: #ffab91; }
+  .feedback { display: none; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; border-top: 1px solid #cfd8dc; font-weight: bold; }
+  .feedback.pass { display: block; background: var(--pass-bg); color: #1b5e20; }
+  .feedback.fail { display: block; background: var(--fail-bg); color: #b71c1c; font-family: Consolas, "Courier New", monospace; font-weight: normal; }
+
+  details { border-radius: 4px; padding: 8px 12px; margin-top: 10px; }
+  details.hint { background: var(--hint-bg); border: 1px solid #ffe082; }
+  summary { cursor: pointer; font-weight: bold; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details.hint summary { color: #8d6e00; }
+  details[open] summary { margin-bottom: 6px; }
+
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { margin: 8px 0; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 18px; height: 18px; margin-top: 3px; flex: 0 0 18px; accent-color: var(--teal); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.45rem; }
+    .card { padding: 16px 14px; }
+    .buttons button { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="timebar">⏱️ Year 11 Practice Lab | Estimated Time: 30–35 minutes</div>
+<h1>File Handling Practice Lab: Read, Append, Filter &amp; Update</h1>
+<p class="intro">This practice page gives you four hands-on Edexcel Paper 2 style file tasks with fading scaffolding. Every virtual file is pre-loaded automatically before you press <strong>Run</strong>, so you can focus on reading, appending, filtering, and updating files cleanly.</p>
+<p class="status" id="py-status">⏳ Loading Python… the first run takes a few seconds.</p>
+
+<!-- ================= QUICK REFERENCE ================= -->
+<div class="card">
+  <h3>🧰 Quick File Handling Cheat Sheet</h3>
+  <div class="ref-grid">
+    <div class="ref-item"><strong>Read (<code>"r"</code>)</strong><code>for line in f:</code><br><code>val = line.strip()</code></div>
+    <div class="ref-item"><strong>Write / Overwrite (<code>"w"</code>)</strong><code>f.write(text + "\n")</code><br><em>Wipes existing content!</em></div>
+    <div class="ref-item"><strong>Append (<code>"a"</code>)</strong><code>f.write(text + "\n")</code><br><em>Adds to the bottom.</em></div>
+    <div class="ref-item"><strong>CSV Split</strong><code>parts = line.strip().split(",")</code><br><code>num = int(parts[1])</code></div>
+  </div>
+</div>
+
+<!-- ================= OVERVIEW ================= -->
+<div class="card">
+  <h3>🗺️ Practice Tasks</h3>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Task</th><th>File Operation Practised</th><th>Scaffold</th><th>Virtual File(s)</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#t1"><strong>Task 1: Append Event Log</strong></a></td><td>Add a new entry without wiping existing lines (<code>"a"</code>)</td><td>High (Blanks)</td><td><code>events.txt</code></td></tr>
+      <tr><td><a href="#t2"><strong>Task 2: Temperature Summary</strong></a></td><td>Read floats, find min/max/average</td><td>Medium (Blueprint)</td><td><code>temps.txt</code></td></tr>
+      <tr><td><a href="#t3"><strong>Task 3: Filter CSV to New File</strong></a></td><td>Read CSV, filter rows, write to a second file</td><td>Medium–Low</td><td><code>orders.csv</code> → <code>large_orders.csv</code></td></tr>
+      <tr><td><a href="#t4"><strong>Task 4: Flag Search &amp; Delete/Update</strong></a></td><td>Load CSV into 2D list, update matching row, save back</td><td>Low (Challenge)</td><td><code>library.csv</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ================= TASKS ================= -->
+<div class="card">
+  <div class="instruction">👉 INSTRUCTION: Complete Tasks 1–4 in order. Press <strong>Run</strong> to inspect your output, then press <strong>Check Task</strong> to verify both your printed output and the saved file contents.</div>
+
+  <!-- TASK 1 -->
+  <div class="task" id="t1">
+    <h4>🛠️ Task 1 (Guided — Fill in the Blanks): Append to a System Log</h4>
+    <p>A virtual file <code>events.txt</code> already contains:</p>
+    <pre class="dark"><code>BOOT_OK
+LOGIN_ADMIN</code></pre>
+    <p>Complete the code to <strong>append</strong> <code>"LOGOUT_ADMIN"</code> on a new line without deleting the existing lines, then read and print the whole file.</p>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>BOOT_OK
+LOGIN_ADMIN
+LOGOUT_ADMIN</code></pre>
+    <div class="sandbox" data-check="t1" data-verify="Check Task 1">
+<textarea spellcheck="false"># 1. Open "events.txt" in append mode ("a")
+with open("events.txt", ____) as f:
+    f.____("LOGOUT_ADMIN\n")
+
+# 2. Read and print the updated file
+with open("events.txt", ____) as f:
+    print(f.____().strip())</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;">Use <code>"a"</code> to append, <code>f.write("LOGOUT_ADMIN\n")</code> to write the line, <code>"r"</code> to read it back, and <code>f.read()</code> to display the whole file.</p>
+    </details>
+  </div>
+
+  <!-- TASK 2 -->
+  <div class="task" id="t2">
+    <h4>🛠️ Task 2 (Blueprint): Sensor Temperature Report</h4>
+    <p>A virtual file <code>temps.txt</code> contains five decimal temperature readings (one per line): <code>18.5</code>, <code>21.0</code>, <code>16.5</code>, <code>24.0</code>, <code>20.0</code>.</p>
+    <ol class="steps">
+      <li>Read every line from <code>"temps.txt"</code>, strip <code>\n</code>, convert to <code>float</code>, and append to <code>readings</code>.</li>
+      <li>Calculate the <strong>average</strong> (<code>sum(readings) / len(readings)</code>) and the <strong>highest</strong> (<code>max(readings)</code>) temperature.</li>
+      <li>Print both results matching the exact format below.</li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>Average: 20.0
+Highest: 24.0</code></pre>
+    <div class="sandbox" data-check="t2" data-verify="Check Task 2">
+<textarea spellcheck="false">readings = []
+
+# 1. Load "temps.txt" into 'readings' as floats
+
+
+# 2. Calculate avg_temp and max_temp
+avg_temp = 0.0
+max_temp = 0.0
+
+# 3. Output
+print(f"Average: {avg_temp}")
+print(f"Highest: {max_temp}")</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;"><code>with open("temps.txt", "r") as f:</code> → <code>readings.append(float(line.strip()))</code><br>Then use <code>avg_temp = sum(readings) / len(readings)</code> and <code>max_temp = max(readings)</code>.</p>
+    </details>
+  </div>
+
+  <!-- TASK 3 -->
+  <div class="task" id="t3">
+    <h4>🛠️ Task 3 (Filter CSV → New File): Export Large Orders</h4>
+    <p>A virtual file <code>orders.csv</code> contains <code>customer,items</code> records:</p>
+    <pre class="dark"><code>Maya,3
+Leo,12
+Priya,8
+Sam,15</code></pre>
+    <ol class="steps">
+      <li>Open <code>"orders.csv"</code> in <code>"r"</code> mode and <code>"large_orders.csv"</code> in <code>"w"</code> mode.</li>
+      <li>For each line in <code>orders.csv</code>, split on <code>","</code> and cast the item count to an <code>int</code>.</li>
+      <li>If the item count is <strong>10 or more</strong>, write the original line (with <code>"\n"</code>) into <code>large_orders.csv</code>.</li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>Leo,12
+Sam,15</code></pre>
+    <div class="sandbox" data-check="t3" data-verify="Check Task 3">
+<textarea spellcheck="false"># Open "orders.csv" ("r") and "large_orders.csv" ("w")
+# Write rows where items >= 10 into "large_orders.csv"
+
+
+# Verification (already complete)
+with open("large_orders.csv", "r") as f:
+    print(f.read().strip())</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;">You can read all matching lines into a list first, or open both files together:<br>
+      <code>with open("orders.csv", "r") as src, open("large_orders.csv", "w") as dst:</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;for line in src:</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parts = line.strip().split(",")</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if int(parts[1]) &gt;= 10:</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dst.write(line.strip() + "\n")</code></p>
+    </details>
+  </div>
+
+  <!-- TASK 4 -->
+  <div class="task" id="t4">
+    <h4>🔥 Task 4 (Challenge — Low Scaffold): Library Book Check-Out</h4>
+    <p>A virtual file <code>library.csv</code> tracks book stock as <code>title,copies</code>:</p>
+    <pre class="dark"><code>Python Basics,4
+Algorithms 101,1
+Networks Guide,3</code></pre>
+    <p>Write a complete program that:</p>
+    <ol class="steps">
+      <li>Loads <code>library.csv</code> into a 2D list <code>books</code> (<code>[title, int(copies)]</code>).</li>
+      <li>Uses a <strong>Boolean flag (<code>found</code>) and a <code>while</code> loop</strong> to locate <code>target = "Algorithms 101"</code> and subtracts <code>1</code> from its copy count (only if copies &gt; 0).</li>
+      <li>Saves the updated <code>books</code> list back to <code>library.csv</code> in <code>"w"</code> mode.</li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>Python Basics,4
+Algorithms 101,0
+Networks Guide,3</code></pre>
+    <div class="sandbox" data-check="t4" data-verify="Check Task 4">
+<textarea spellcheck="false">target = "Algorithms 101"
+books = []
+
+# 1. Load library.csv into 'books'
+
+
+# 2. Use a Boolean flag 'found' and while loop to decrement target copies by 1
+
+
+# 3. Save updated 'books' back to library.csv
+
+
+# 4. Verification (already complete)
+with open("library.csv", "r") as f:
+    print(f.read().strip())</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;">Remember the 3-part decomposition: <strong>Load → <code>while not found and i &lt; len(books):</code> → Save in <code>"w"</code> mode</strong> using <code>f.write(f"{row[0]},{row[1]}\n")</code>.</p>
+    </details>
+  </div>
+</div>
+
+<!-- ================= SELF-CHECK ================= -->
+<div class="card">
+  <h3>✅ Confidence Check</h3>
+  <ul class="checklist">
+    <li><label><input type="checkbox"> I know when to choose <code>"a"</code> instead of <code>"w"</code> so I don’t accidentally erase data.</label></li>
+    <li><label><input type="checkbox"> I can read numeric files into lists, cast to <code>int</code>/<code>float</code>, and compute summaries.</label></li>
+    <li><label><input type="checkbox"> I can filter records from one CSV file into another and update a CSV file in place via a 2D list.</label></li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+let pyodideReady = null;
+const statusEl = document.getElementById("py-status");
+async function initPyodide() {
+  if (!pyodideReady) {
+    pyodideReady = loadPyodide().then(py => {
+      statusEl.textContent = "✅ Python is ready! All virtual files are pre-loaded.";
+      statusEl.style.color = "#00796b";
+      return py;
+    }).catch(err => {
+      statusEl.textContent = "⚠️ Could not load Python engine. Check your internet connection.";
+      statusEl.style.color = "#c62828";
+      throw err;
+    });
+  }
+  return pyodideReady;
+}
+initPyodide();
+
+const seedFilesPy = `
+with open("events.txt", "w") as _f:
+    _f.write("BOOT_OK\\nLOGIN_ADMIN\\n")
+
+with open("temps.txt", "w") as _f:
+    _f.write("18.5\\n21.0\\n16.5\\n24.0\\n20.0\\n")
+
+with open("orders.csv", "w") as _f:
+    _f.write("Maya,3\\nLeo,12\\nPriya,8\\nSam,15\\n")
+
+with open("library.csv", "w") as _f:
+    _f.write("Python Basics,4\\nAlgorithms 101,1\\nNetworks Guide,3\\n")
+`;
+
+const checks = {
+  t1: `
+with open("events.txt", "r") as _f:
+    _lines = [l.strip() for l in _f.readlines() if l.strip()]
+assert _lines == ["BOOT_OK", "LOGIN_ADMIN", "LOGOUT_ADMIN"], f"Expected ['BOOT_OK', 'LOGIN_ADMIN', 'LOGOUT_ADMIN'] in events.txt, got {_lines}"
+assert _out.strip() == "BOOT_OK\\nLOGIN_ADMIN\\nLOGOUT_ADMIN", "Make sure you read back and print the full file."
+`,
+  t2: `
+assert 'readings' in globals() and len(readings) == 5, "Load all 5 temperatures into 'readings'."
+assert abs(avg_temp - 20.0) < 1e-6, f"Expected avg_temp = 20.0, got {globals().get('avg_temp')}"
+assert abs(max_temp - 24.0) < 1e-6, f"Expected max_temp = 24.0, got {globals().get('max_temp')}"
+assert _out.strip() == "Average: 20.0\\nHighest: 24.0", f"Output mismatch:\\n{_out.strip()}"
+`,
+  t3: `
+import os
+assert os.path.exists("large_orders.csv"), "Create 'large_orders.csv' in 'w' mode."
+with open("large_orders.csv", "r") as _f:
+    _lines = [l.strip() for l in _f.readlines() if l.strip()]
+assert _lines == ["Leo,12", "Sam,15"], f"Expected ['Leo,12', 'Sam,15'] in large_orders.csv, got {_lines}"
+`,
+  t4: `
+assert 'while' in _user_code, "Use a while loop with your Boolean flag 'found'."
+assert 'found' in globals() and found is True, "Set found = True once 'Algorithms 101' is matched."
+with open("library.csv", "r") as _f:
+    _lines = [l.strip() for l in _f.readlines() if l.strip()]
+assert _lines == ["Python Basics,4", "Algorithms 101,0", "Networks Guide,3"], f"Expected updated library.csv ['Python Basics,4', 'Algorithms 101,0', 'Networks Guide,3'], got {_lines}"
+`
+};
+
+document.querySelectorAll(".sandbox").forEach(box => {
+  const ta = box.querySelector("textarea");
+  const initialCode = ta.value;
+  const checkKey = box.dataset.check;
+  const verifyLabel = box.dataset.verify || "Check Answer";
+  ta.style.minHeight = Math.max(130, initialCode.split("\n").length * 22 + 24) + "px";
+
+  const head = document.createElement("div");
+  head.className = "sandbox-head";
+  head.textContent = "🐍 Python Workspace (Editable)";
+  box.insertBefore(head, ta);
+
+  const btnBar = document.createElement("div");
+  btnBar.className = "buttons";
+  const runBtn = document.createElement("button"); runBtn.className = "run"; runBtn.textContent = "▶ Run";
+  const checkBtn = document.createElement("button"); checkBtn.className = "check"; checkBtn.textContent = "✔ " + verifyLabel;
+  const resetBtn = document.createElement("button"); resetBtn.className = "reset"; resetBtn.textContent = "↺ Reset";
+  btnBar.append(runBtn, checkBtn, resetBtn);
+
+  const outPre = document.createElement("pre"); outPre.className = "output"; outPre.textContent = "Output will appear here...";
+  const fbDiv = document.createElement("div"); fbDiv.className = "feedback";
+  box.append(btnBar, outPre, fbDiv);
+
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, s) + "    " + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+    }
+  });
+
+  async function execute(verify) {
+    runBtn.disabled = checkBtn.disabled = true;
+    outPre.classList.remove("error"); outPre.textContent = "Running...";
+    fbDiv.className = "feedback"; fbDiv.textContent = "";
+    try {
+      const py = await initPyodide();
+      const wrapper = `
+import sys, io
+${seedFilesPy}
+_buf = io.StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _buf
+_err = None
+_user_code = ${JSON.stringify(ta.value)}
+try:
+    exec(_user_code, globals())
+except Exception as e:
+    _err = f"{type(e).__name__}: {e}"
+finally:
+    sys.stdout = _old_stdout
+_out = _buf.getvalue()
+`;
+      await py.runPythonAsync(`
+for _k in list(globals().keys()):
+    if not _k.startswith("__") and _k not in ("sys", "io"):
+        del globals()[_k]
+`);
+      await py.runPythonAsync(wrapper);
+      const err = py.globals.get("_err");
+      const out = py.globals.get("_out");
+      if (err) {
+        outPre.classList.add("error"); outPre.textContent = err;
+        if (verify) { fbDiv.className = "feedback fail"; fbDiv.textContent = "❌ Fix the Python error above first, then check again."; }
+      } else {
+        outPre.textContent = out || "(Program finished with no printed output)";
+        if (verify && checkKey && checks[checkKey]) {
+          try {
+            await py.runPythonAsync(checks[checkKey]);
+            fbDiv.className = "feedback pass";
+            fbDiv.textContent = "🎉 Spot on! File contents and output both passed.";
+          } catch (assertErr) {
+            const msg = String(assertErr).split("AssertionError:").pop().trim();
+            fbDiv.className = "feedback fail"; fbDiv.textContent = "❌ Not quite yet:\n" + msg;
+          }
+        }
+      }
+    } catch (e) {
+      outPre.classList.add("error"); outPre.textContent = String(e);
+    } finally {
+      runBtn.disabled = checkBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener("click", () => execute(false));
+  checkBtn.addEventListener("click", () => execute(true));
+  resetBtn.addEventListener("click", () => {
+    ta.value = initialCode; outPre.classList.remove("error");
+    outPre.textContent = "Output will appear here...";
+    fbDiv.className = "feedback"; fbDiv.textContent = "";
+  });
+});
+</script>
+</body>
+</html>
